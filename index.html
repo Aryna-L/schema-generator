@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schema Generator - Manual</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; line-height: 1.6; color: #1a1a1a; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { background: white; padding: 40px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .nav-tabs { display: flex; gap: 10px; margin-top: 20px; }
+        .nav-tab { padding: 10px 20px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #444; font-size: 14px; }
+        .nav-tab.active { background: #0066cc; color: white; border-color: #0066cc; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .panel { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .code-block { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 4px; font-family: monospace; min-height: 400px; white-space: pre-wrap; font-size: 13px; }
+        .btn { background: #0066cc; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: #0052a3; }
+        @media (max-width: 968px) { .main-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Schema Generator</h1>
+            <p>Step-by-step manual markup creation</p>
+            <div class="nav-tabs">
+                <a href="index.html" class="nav-tab active">Manual Creation</a>
+                <a href="auto-generate.html" class="nav-tab">Auto-Generate</a>
+                <a href="templates.html" class="nav-tab">AEO Templates</a>
+            </div>
+        </header>
+        <div class="main-grid">
+            <div class="panel">
+                <div class="form-group">
+                    <label>Select Schema Type</label>
+                    <select id="schemaType" onchange="updateFields()">
+                        <option value="Article">Article (Blog/News)</option>
+                        <option value="LocalBusiness">Local Business (SEO)</option>
+                        <option value="Person">Person (Author/Entity)</option>
+                    </select>
+                </div>
+                <div id="dynamicFields"></div>
+            </div>
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3 style="font-size:16px;">JSON-LD Output</h3>
+                    <button class="btn" onclick="copySchema()">Copy Code</button>
+                </div>
+                <div class="code-block" id="output"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function updateFields() {
+            const type = document.getElementById('schemaType').value;
+            const container = document.getElementById('dynamicFields');
+            let html = '';
+            if(type === 'Article') {
+                html = `<div class="form-group"><label>Headline</label><input type="text" id="f1" placeholder="Article Title" oninput="gen()"></div>
+                        <div class="form-group"><label>Author Name</label><input type="text" id="f2" placeholder="John Doe" oninput="gen()"></div>
+                        <div class="form-group"><label>Image URL</label><input type="text" id="f3" placeholder="https://site.com/img.jpg" oninput="gen()"></div>`;
+            } else if(type === 'LocalBusiness') {
+                html = `<div class="form-group"><label>Business Name</label><input type="text" id="f1" oninput="gen()"></div>
+                        <div class="form-group"><label>Address</label><input type="text" id="f2" oninput="gen()"></div>
+                        <div class="form-group"><label>Phone</label><input type="text" id="f3" oninput="gen()"></div>`;
+            } else if(type === 'Person') {
+                html = `<div class="form-group"><label>Full Name</label><input type="text" id="f1" oninput="gen()"></div>
+                        <div class="form-group"><label>Job Title</label><input type="text" id="f2" oninput="gen()"></div>
+                        <div class="form-group"><label>Social Link (SameAs)</label><input type="text" id="f3" oninput="gen()"></div>`;
+            }
+            container.innerHTML = html;
+            gen();
+        }
+        function gen() {
+            const type = document.getElementById('schemaType').value;
+            const f1 = document.getElementById('f1')?.value || "";
+            const f2 = document.getElementById('f2')?.value || "";
+            const f3 = document.getElementById('f3')?.value || "";
+            let schema = { "@context": "https://schema.org", "@type": type };
+            if(type === 'Article') { 
+                schema.headline = f1; 
+                schema.author = { "@type": "Person", "name": f2 };
+                schema.image = f3;
+            }
+            if(type === 'LocalBusiness') { schema.name = f1; schema.address = { "@type": "PostalAddress", "streetAddress": f2 }; schema.telephone = f3; }
+            if(type === 'Person') { schema.name = f1; schema.jobTitle = f2; schema.sameAs = [f3]; }
+            document.getElementById('output').innerText = JSON.stringify(schema, null, 2);
+        }
+        function copySchema() {
+            navigator.clipboard.writeText(document.getElementById('output').innerText);
+            alert("Copied!");
+        }
+        updateFields();
+    </script>
+</body>
+</html>
