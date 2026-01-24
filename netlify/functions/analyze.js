@@ -10,30 +10,55 @@ exports.handler = async (event) => {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } 
     });
     const $ = cheerio.load(data);
+    const text = $('body').text();
+    const html = $('body').html();
     
-    // Analyze content for schema recommendations
-    const recommendations = [];
-    const text = $('body').text().toLowerCase();
-    const html = $('body').html().toLowerCase();
+    let recs = [];
 
-    if (html.includes('faq') || html.includes('question') || $('.faq-section').length > 0) recommendations.push('FAQPage');
-    if ($('article').length > 0 || text.includes('published on')) recommendations.push('Article');
-    if (text.includes('$') || text.includes('price') || text.includes('add to cart')) recommendations.push('Product');
-    if (text.includes('step 1') || text.includes('how to')) recommendations.push('HowTo');
-    if ($('video').length > 0 || html.includes('youtube.com/embed')) recommendations.push('VideoObject');
-    
-    // Always suggest WebPage as a baseline
-    if (recommendations.length === 0) recommendations.push('WebPage');
+    // 1. FAQ Logic: Looks for structured Q&A or many question marks
+    const questionCount = (text.match(/\?/g) || []).length;
+    if (html.includes('<dt>') || questionCount > 3 || text.toLowerCase().includes('frequently asked')) {
+      recs.push('FAQPage');
+    }
+
+    // 2. Article Logic: Looks for <article> tags or long-form text
+    if ($('article').length > 0 || text.length > 2000) {
+      recs.push('Article');
+    }
+
+    // 3. Product Logic: Looks for price symbols or "cart/buy" buttons
+    if (text.includes('$') || text.includes('£') || text.toLowerCase().includes('add to cart') || text.toLowerCase().includes('price:')) {
+      recs.push('Product');
+    }
+
+    // 4. Local Business: Looks for phone number patterns or addresses
+    const phoneRegex = /(\+?\d{1,2}\s?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
+    if (phoneRegex.test(text) || text.toLowerCase().includes('street') || text.toLowerCase().includes('zip code')) {
+      recs.push('LocalBusiness');
+    }
+
+    // 5. Video Logic: Looks for video embeds
+    if (html.includes('youtube.com') || html.includes('vimeo.com') || $('video').length > 0) {
+      recs.push('VideoObject');
+    }
+
+    // 6. Professional/Person Logic: Looks for "About Me" or "Team"
+    if (text.toLowerCase().includes('about us') || text.toLowerCase().includes('our team')) {
+      recs.push('Organization');
+    }
+
+    // Always include WebPage as a wrapper
+    recs.push('WebPage');
 
     return {
       statusCode: 200,
       body: JSON.stringify({
-        title: $('title').text(),
-        description: $('meta[name="description"]').attr('content'),
-        recommendations: [...new Set(recommendations)]
+        title: $('title').text() || "Untitled Page",
+        description: $('meta[name="description"]').attr('content') || "",
+        recommendations: [...new Set(recs)] // Removes duplicates
       }),
     };
   } catch (error) {
-    return { statusCode: 500, body: JSON.stringify({ error: "Could not analyze URL" }) };
+    return { statusCode: 500, body: JSON.stringify({ error: "Analysis failed" }) };
   }
 };
