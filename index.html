@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Schema Builder | Manual Creator</title>
+    <title>Schema Master Builder | Manual Creator</title>
     <style>
         :root { --primary: #00ff41; --bg: #0d0d0d; --card: #1a1a1a; --text: #e0e0e0; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 15px; line-height: 1.5; }
         .container { max-width: 1200px; margin: 0 auto; }
         header { background: var(--card); padding: 30px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #333; text-align: center; }
-        h1 { color: var(--primary); margin-bottom: 10px; }
+        h1 { color: var(--primary); margin-bottom: 10px; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
         .nav-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
         .nav-tab { padding: 10px 20px; background: #252525; border-radius: 6px; text-decoration: none; color: #888; font-size: 14px; transition: 0.3s; border: 1px solid transparent; }
         .nav-tab.active { background: rgba(0,255,65,0.1); color: var(--primary); border-color: var(--primary); }
@@ -20,7 +20,7 @@
         .form-group { margin-bottom: 15px; }
         label { font-size: 11px; color: var(--primary); font-weight: bold; text-transform: uppercase; }
         .code-block { background: #000; color: var(--primary); padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; white-space: pre-wrap; min-height: 450px; border: 1px solid #222; overflow-x: auto; }
-        .btn-copy { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; font-size: 16px; }
+        .btn-copy { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; font-size: 16px; text-transform: uppercase; }
         @media (max-width: 850px) { .main-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -69,7 +69,6 @@
             const c = document.getElementById('df');
             let h = '';
             const i = (l, id, p) => `<div class="form-group"><label>${l}</label><input type="text" id="${id}" placeholder="${p}" oninput="g()"></div>`;
-            
             if(t === 'Article') h = i('Headline','f1','Post Title') + i('Author','f2','Name') + i('Image URL','f3','https://...');
             else if(t === 'Product') h = i('Name','f1','') + i('Price','f2','29.99') + i('Currency','f3','USD');
             else if(t === 'LocalBusiness') h = i('Business Name','f1','') + i('Address','f2','') + i('Phone','f3','');
@@ -82,7 +81,6 @@
             else if(t === 'BreadcrumbList') h = i('Page 1 Name','f1','Home') + i('Page 1 URL','f2','https://...');
             else if(t === 'WebSite') h = i('Site Name','f1','') + i('Search URL Pattern','f2','/search?q={s}');
             else if(t === 'Event') h = i('Event Name','f1','') + i('Start Date','f2','YYYY-MM-DD') + i('Location','f3','');
-
             c.innerHTML = h; g();
         }
         function g() {
@@ -91,7 +89,6 @@
             const v2 = document.getElementById('f2')?.value || "";
             const v3 = document.getElementById('f3')?.value || "";
             let s = { "@context": "https://schema.org", "@type": t };
-            
             if(t === 'Article') { s.headline = v1; s.author = {"@type":"Person","name":v2}; s.image = v3; }
             else if(t === 'Product') { s.name = v1; s.offers = {"@type":"Offer","price":v2,"priceCurrency":v3}; }
             else if(t === 'LocalBusiness') { s.name = v1; s.address = v2; s.telephone = v3; }
@@ -104,7 +101,6 @@
             else if(t === 'BreadcrumbList') { s.itemListElement = [{"@type":"ListItem","position":1,"name":v1,"item":v2}]; }
             else if(t === 'WebSite') { s.name = v1; s.potentialAction = {"@type":"SearchAction","target":v2}; }
             else if(t === 'Event') { s.name = v1; s.startDate = v2; s.location = {"@type":"Place","name":v3}; }
-
             document.getElementById('out').innerText = JSON.stringify(s, null, 2);
         }
         function cp() { navigator.clipboard.writeText(document.getElementById('out').innerText); alert("Copied!"); }
