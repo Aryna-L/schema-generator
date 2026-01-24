@@ -3,98 +3,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auto-Generate Schema</title>
+    <title>Auto-Generate Schema | AI Detection</title>
     <style>
-        /* Matches your exact index.html and templates.html style */
+        :root { --primary: #00ff41; --bg: #0d0d0d; --card: #1a1a1a; --text: #e0e0e0; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, sans-serif; background: #f5f5f5; padding: 20px; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 15px; line-height: 1.5; }
         .container { max-width: 1200px; margin: 0 auto; }
-        header { background: white; padding: 40px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .nav-tabs { display: flex; gap: 10px; margin-top: 20px; }
-        .nav-tab { padding: 10px 20px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #444; font-size: 14px; }
-        .nav-tab.active { background: #0066cc; color: white; border-color: #0066cc; }
-        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-        .panel { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 20px; font-size: 16px; }
-        .btn { display: inline-block; padding: 12px 24px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; width: 100%; }
-        .btn:hover { background: #0052a3; }
-        #output { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 4px; font-family: 'Monaco', 'Menlo', monospace; font-size: 14px; white-space: pre-wrap; min-height: 400px; overflow-x: auto; margin-top: 20px; }
-        .rec-pill { display: inline-block; padding: 6px 12px; background: #eef6ff; color: #0066cc; border: 1px solid #0066cc; border-radius: 20px; font-size: 12px; margin: 5px 5px 5px 0; cursor: pointer; }
-        .rec-pill.active { background: #0066cc; color: white; }
-        .status-msg { font-size: 14px; color: #666; margin-top: 10px; }
-        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+        header { background: var(--card); padding: 30px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #333; text-align: center; }
+        h1 { color: var(--primary); margin-bottom: 10px; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+        .nav-tab { padding: 10px 20px; background: #252525; border-radius: 6px; text-decoration: none; color: #888; font-size: 14px; transition: 0.3s; border: 1px solid transparent; }
+        .nav-tab.active { background: rgba(0,255,65,0.1); color: var(--primary); border-color: var(--primary); }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }
+        .panel { background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid #333; }
+        input { width: 100%; padding: 12px; background: #000; border: 1px solid #444; color: #fff; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
+        label { font-size: 11px; color: var(--primary); font-weight: bold; text-transform: uppercase; }
+        .code-block { background: #000; color: var(--primary); padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; white-space: pre-wrap; min-height: 400px; border: 1px solid #222; overflow-x: auto; margin-top: 15px; }
+        .btn-scan { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; text-transform: uppercase; }
+        .rec-pill { display: inline-block; padding: 6px 14px; background: #000; color: #aaa; border: 1px solid #333; border-radius: 20px; font-size: 12px; margin: 5px 5px 0 0; cursor: pointer; transition: 0.2s; }
+        .rec-pill.active { background: rgba(0,255,65,0.1); color: var(--primary); border-color: var(--primary); }
+        .status-msg { font-size: 13px; color: #888; margin-top: 10px; }
+        @media (max-width: 850px) { .main-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Auto-Generate Schema</h1>
-            <p>Paste a URL to automatically detect and generate the required JSON-LD schema.</p>
+            <h1>AI Strategic Scanner</h1>
+            <p style="color:#888;">Analyze URLs to detect entities and suggest schema strategies.</p>
             <div class="nav-tabs">
                 <a href="index.html" class="nav-tab">Manual Builder</a>
-                <a href="templates.html" class="nav-tab">Templates</a>
-                <a href="auto-generate.html" class="nav-tab active">Auto-Detect</a>
+                <a href="templates.html" class="nav-tab">12 Expert Templates</a>
+                <a href="auto-generate.html" class="nav-tab active">Auto-Detect URL</a>
             </div>
         </header>
 
         <div class="main-grid">
             <div class="panel">
-                <h3>Page Analyzer</h3>
-                <p style="margin-bottom: 15px; color: #666; font-size: 14px;">Our AI engine will scan the target page for FAQs, Products, Articles, and more.</p>
+                <label>Target URL</label>
                 <input type="url" id="urlInput" placeholder="https://example.com/page-to-scan">
-                <button class="btn" onclick="analyzePage()">Scan & Recommend</button>
+                <button class="btn-scan" onclick="analyzePage()">Initiate Scan</button>
                 <div id="status" class="status-msg"></div>
                 
                 <div id="recommendations" style="margin-top: 25px; display: none;">
-                    <strong style="display: block; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; color: #888;">Detected Schema Needs:</strong>
+                    <label>Detected Entities</label>
                     <div id="pillContainer"></div>
                 </div>
             </div>
 
             <div class="panel">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3>Generated Code</h3>
-                    <button onclick="copyCode()" style="background: none; border: 1px solid #0066cc; color: #0066cc; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">Copy JSON-LD</button>
+                    <label>Generated Payload</label>
+                    <span onclick="copyCode()" style="color:var(--primary); cursor:pointer; font-size:11px; font-weight:bold;">[COPY CODE]</span>
                 </div>
-                <div id="output">Waiting for URL analysis...</div>
+                <div id="output" class="code-block">Waiting for scan...</div>
             </div>
         </div>
     </div>
 
     <script>
         let pageData = null;
-
         async function analyzePage() {
             const url = document.getElementById('urlInput').value;
             if(!url) return alert("Please enter a URL");
-            
             const status = document.getElementById('status');
-            status.innerText = "Connecting to analysis engine...";
-            document.getElementById('recommendations').style.display = 'none';
-
+            status.innerText = "Analyzing page structure and metadata...";
             try {
-                // This connects to your Netlify Function
                 const res = await fetch(`/.netlify/functions/analyze?url=${encodeURIComponent(url)}`);
                 pageData = await res.json();
-                
-                if(pageData.recommendations && pageData.recommendations.length > 0) {
+                if(pageData.recommendations) {
                     renderPills(pageData.recommendations);
-                    status.innerText = "Analysis complete. Select a detected type below.";
+                    status.innerText = "Scan complete. Select a detected type to generate.";
                     loadTemplate(pageData.recommendations[0]);
-                } else {
-                    status.innerText = "No specific entities detected. Showing generic WebPage schema.";
-                    loadTemplate('WebPage');
                 }
-            } catch(e) {
-                status.innerText = "Error: Site blocked or scanner offline. (Ensure you pushed the /netlify folder)";
-            }
+            } catch(e) { status.innerText = "Error: Function connection failed."; }
         }
 
         function renderPills(types) {
             const container = document.getElementById('pillContainer');
             document.getElementById('recommendations').style.display = 'block';
             container.innerHTML = '';
-            
             types.forEach((type, index) => {
                 const pill = document.createElement('span');
                 pill.className = `rec-pill ${index === 0 ? 'active' : ''}`;
@@ -110,26 +98,21 @@
 
         function loadTemplate(type) {
             const title = pageData.title || "Page Title";
-            const desc = pageData.description || "Page Description";
-            
-            // Comprehensive Library of Compliant Templates
+            const desc = pageData.description || "Description placeholder";
             const library = {
-                'FAQPage': { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": "How does this work?", "acceptedAnswer": { "@type": "Answer", "text": "This is a placeholder for the answer found on the page." }}] },
-                'Article': { "@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "author": { "@type": "Person", "name": "Author Name" } },
-                'Product': { "@context": "https://schema.org", "@type": "Product", "name": title, "description": desc, "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" } },
-                'LocalBusiness': { "@context": "https://schema.org", "@type": "LocalBusiness", "name": title, "address": { "@type": "PostalAddress", "streetAddress": "Address Placeholder" } },
-                'VideoObject': { "@context": "https://schema.org", "@type": "VideoObject", "name": title, "thumbnailUrl": "https://example.com/thumb.jpg", "uploadDate": "2025-01-01" },
+                'FAQPage': { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": "Q?", "acceptedAnswer": { "@type": "Answer", "text": "A" }}] },
+                'Article': { "@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "author": { "@type": "Person", "name": "Author" } },
+                'Product': { "@context": "https://schema.org", "@type": "Product", "name": title, "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" } },
+                'LocalBusiness': { "@context": "https://schema.org", "@type": "LocalBusiness", "name": title, "address": { "@type": "PostalAddress", "streetAddress": "Address" } },
+                'VideoObject': { "@context": "https://schema.org", "@type": "VideoObject", "name": title, "uploadDate": "2025-01-01" },
                 'WebPage': { "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc }
             };
-
-            const result = library[type] || library['WebPage'];
-            document.getElementById('output').innerText = JSON.stringify(result, null, 2);
+            document.getElementById('output').innerText = JSON.stringify(library[type] || library['WebPage'], null, 2);
         }
 
         function copyCode() {
-            const code = document.getElementById('output').innerText;
-            navigator.clipboard.writeText(code);
-            alert("Copied to clipboard!");
+            navigator.clipboard.writeText(document.getElementById('output').innerText);
+            alert("Payload Copied!");
         }
     </script>
 </body>
