@@ -3,128 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AEO Intelligence Scanner</title>
+    <title>Auto-Generate Schema</title>
     <style>
-        :root { --primary: #00ff41; --bg: #0d0d0d; --card: #1a1a1a; --text: #e0e0e0; }
+        /* Matches your exact index.html and templates.html style */
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Courier New', monospace; background: var(--bg); color: var(--text); padding: 15px; }
+        body { font-family: -apple-system, sans-serif; background: #f5f5f5; padding: 20px; }
         .container { max-width: 1200px; margin: 0 auto; }
-        header { background: var(--card); padding: 25px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #333; text-align: center; }
-        .nav-tabs { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
-        .nav-tab { padding: 8px 15px; background: #222; border-radius: 4px; text-decoration: none; color: #666; font-size: 13px; border: 1px solid #333; }
-        .nav-tab.active { color: var(--primary); border-color: var(--primary); background: rgba(0,255,65,0.05); }
-        .main-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
-        .panel { background: var(--card); padding: 20px; border-radius: 8px; border: 1px solid #333; }
-        input { width: 100%; padding: 12px; background: #000; border: 1px solid #444; color: var(--primary); border-radius: 4px; margin-bottom: 10px; }
-        .btn { width: 100%; padding: 12px; background: var(--primary); color: #000; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 4px; }
-        .rec-box { margin-top: 20px; border-top: 1px solid #333; padding-top: 15px; }
-        .type-pill { display: inline-block; padding: 6px 12px; border: 1px solid #444; border-radius: 20px; font-size: 12px; margin: 4px; cursor: pointer; transition: 0.2s; }
-        .type-pill.selected { background: var(--primary); color: #000; border-color: var(--primary); font-weight: bold; }
-        .code-block { background: #000; color: var(--primary); padding: 15px; border-radius: 6px; border: 1px solid #222; font-size: 13px; white-space: pre-wrap; min-height: 400px; overflow-x: auto; }
+        header { background: white; padding: 40px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .nav-tabs { display: flex; gap: 10px; margin-top: 20px; }
+        .nav-tab { padding: 10px 20px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #444; font-size: 14px; }
+        .nav-tab.active { background: #0066cc; color: white; border-color: #0066cc; }
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .panel { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 20px; font-size: 16px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; width: 100%; }
+        .btn:hover { background: #0052a3; }
+        #output { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 4px; font-family: 'Monaco', 'Menlo', monospace; font-size: 14px; white-space: pre-wrap; min-height: 400px; overflow-x: auto; margin-top: 20px; }
+        .rec-pill { display: inline-block; padding: 6px 12px; background: #eef6ff; color: #0066cc; border: 1px solid #0066cc; border-radius: 20px; font-size: 12px; margin: 5px 5px 5px 0; cursor: pointer; }
+        .rec-pill.active { background: #0066cc; color: white; }
+        .status-msg { font-size: 14px; color: #666; margin-top: 10px; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1 style="color:var(--primary); font-size: 22px;">AEO STRATEGIC SCANNER</h1>
+            <h1>Auto-Generate Schema</h1>
+            <p>Paste a URL to automatically detect and generate the required JSON-LD schema.</p>
             <div class="nav-tabs">
-                <a href="index.html" class="nav-tab">Manual</a>
-                <a href="templates.html" class="nav-tab">Library</a>
+                <a href="index.html" class="nav-tab">Manual Builder</a>
+                <a href="templates.html" class="nav-tab">Templates</a>
                 <a href="auto-generate.html" class="nav-tab active">Auto-Detect</a>
             </div>
         </header>
 
         <div class="main-grid">
             <div class="panel">
-                <label style="font-size: 11px; color: var(--primary);">TARGET URL FOR ANALYSIS</label>
-                <input type="url" id="targetUrl" placeholder="https://example.com/page">
-                <button class="btn" onclick="runAnalysis()">Initiate Deep Scan</button>
+                <h3>Page Analyzer</h3>
+                <p style="margin-bottom: 15px; color: #666; font-size: 14px;">Our AI engine will scan the target page for FAQs, Products, Articles, and more.</p>
+                <input type="url" id="urlInput" placeholder="https://example.com/page-to-scan">
+                <button class="btn" onclick="analyzePage()">Scan & Recommend</button>
+                <div id="status" class="status-msg"></div>
                 
-                <div id="status" style="margin-top: 15px; font-size: 12px; color: #888;">Enter a URL to begin detection.</div>
-                
-                <div class="rec-box" id="recBox" style="display:none;">
-                    <p style="font-size: 11px; margin-bottom: 10px;">MULTIPLE ENTITIES DETECTED:</p>
+                <div id="recommendations" style="margin-top: 25px; display: none;">
+                    <strong style="display: block; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; color: #888;">Detected Schema Needs:</strong>
                     <div id="pillContainer"></div>
                 </div>
             </div>
 
             <div class="panel">
-                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <label style="font-size: 11px; color: var(--primary);">JSON-LD PAYLOAD</label>
-                    <button onclick="copyCode()" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:11px;">[COPY CODE]</button>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Generated Code</h3>
+                    <button onclick="copyCode()" style="background: none; border: 1px solid #0066cc; color: #0066cc; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">Copy JSON-LD</button>
                 </div>
-                <div class="code-block" id="output">Waiting for scan...</div>
+                <div id="output">Waiting for URL analysis...</div>
             </div>
         </div>
     </div>
 
     <script>
-        let currentData = null;
+        let pageData = null;
 
-        async function runAnalysis() {
-            const url = document.getElementById('targetUrl').value;
-            if(!url) return;
+        async function analyzePage() {
+            const url = document.getElementById('urlInput').value;
+            if(!url) return alert("Please enter a URL");
             
             const status = document.getElementById('status');
-            status.innerText = "Analyzing headers, metadata, and body content...";
-            document.getElementById('recBox').style.display = 'none';
+            status.innerText = "Connecting to analysis engine...";
+            document.getElementById('recommendations').style.display = 'none';
 
             try {
-                const response = await fetch(`/.netlify/functions/analyze?url=${encodeURIComponent(url)}`);
-                currentData = await response.json();
+                // This connects to your Netlify Function
+                const res = await fetch(`/.netlify/functions/analyze?url=${encodeURIComponent(url)}`);
+                pageData = await res.json();
                 
-                if(currentData.recommendations) {
-                    renderPills(currentData.recommendations);
-                    status.innerText = "Scan successful. Recommended types generated.";
-                    // Load the first recommended type automatically
-                    loadType(currentData.recommendations[0]);
+                if(pageData.recommendations && pageData.recommendations.length > 0) {
+                    renderPills(pageData.recommendations);
+                    status.innerText = "Analysis complete. Select a detected type below.";
+                    loadTemplate(pageData.recommendations[0]);
+                } else {
+                    status.innerText = "No specific entities detected. Showing generic WebPage schema.";
+                    loadTemplate('WebPage');
                 }
             } catch(e) {
-                status.innerText = "Error: Site blocked or connection failed.";
+                status.innerText = "Error: Site blocked or scanner offline. (Ensure you pushed the /netlify folder)";
             }
         }
 
         function renderPills(types) {
             const container = document.getElementById('pillContainer');
-            document.getElementById('recBox').style.display = 'block';
+            document.getElementById('recommendations').style.display = 'block';
             container.innerHTML = '';
             
-            types.forEach(type => {
-                const pill = document.createElement('div');
-                pill.className = 'type-pill';
+            types.forEach((type, index) => {
+                const pill = document.createElement('span');
+                pill.className = `rec-pill ${index === 0 ? 'active' : ''}`;
                 pill.innerText = type;
                 pill.onclick = () => {
-                    document.querySelectorAll('.type-pill').forEach(p => p.classList.remove('selected'));
-                    pill.classList.add('selected');
-                    loadType(type);
+                    document.querySelectorAll('.rec-pill').forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    loadTemplate(type);
                 };
                 container.appendChild(pill);
             });
-            container.firstChild.classList.add('selected');
         }
 
-        function loadType(type) {
-            const title = currentData.title || "Page Title";
-            const desc = currentData.description || "Description placeholder";
+        function loadTemplate(type) {
+            const title = pageData.title || "Page Title";
+            const desc = pageData.description || "Page Description";
             
-            const templates = {
-                'FAQPage': { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": "Q1", "acceptedAnswer": { "@type": "Answer", "text": "A1" }}] },
+            // Comprehensive Library of Compliant Templates
+            const library = {
+                'FAQPage': { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": "How does this work?", "acceptedAnswer": { "@type": "Answer", "text": "This is a placeholder for the answer found on the page." }}] },
                 'Article': { "@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "author": { "@type": "Person", "name": "Author Name" } },
                 'Product': { "@context": "https://schema.org", "@type": "Product", "name": title, "description": desc, "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" } },
-                'LocalBusiness': { "@context": "https://schema.org", "@type": "LocalBusiness", "name": title, "address": { "@type": "PostalAddress", "streetAddress": "123 Main St" } },
-                'VideoObject': { "@context": "https://schema.org", "@type": "VideoObject", "name": title, "thumbnailUrl": "https://...", "uploadDate": "2025-01-01" },
-                'Organization': { "@context": "https://schema.org", "@type": "Organization", "name": title, "logo": "https://..." },
+                'LocalBusiness': { "@context": "https://schema.org", "@type": "LocalBusiness", "name": title, "address": { "@type": "PostalAddress", "streetAddress": "Address Placeholder" } },
+                'VideoObject': { "@context": "https://schema.org", "@type": "VideoObject", "name": title, "thumbnailUrl": "https://example.com/thumb.jpg", "uploadDate": "2025-01-01" },
                 'WebPage': { "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc }
             };
 
-            const result = templates[type] || templates['WebPage'];
+            const result = library[type] || library['WebPage'];
             document.getElementById('output').innerText = JSON.stringify(result, null, 2);
         }
 
         function copyCode() {
             const code = document.getElementById('output').innerText;
             navigator.clipboard.writeText(code);
-            alert("Code copied to clipboard.");
+            alert("Copied to clipboard!");
         }
     </script>
 </body>
