@@ -112,7 +112,7 @@
 
             try {
                 // Fixed path - removed leading dot for Cloudflare Pages
-                const res = await fetch(`/api/analyze?url=${encodeURIComponent(url)}`, {
+                const res = await fetch(`/analyze?url=${encodeURIComponent(url)}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json'
@@ -296,4 +296,5 @@ Error details: ${e.message}`;
     </script>
 </body>
 </html>
+
 
