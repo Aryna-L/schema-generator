@@ -10,27 +10,47 @@
         body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 15px; line-height: 1.5; }
         .container { max-width: 1200px; margin: 0 auto; }
         header { background: var(--card); padding: 30px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #333; text-align: center; }
-        h1 { color: var(--primary); margin-bottom: 10px; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+        h1 { color: var(--primary); margin-bottom: 10px; font-size: 28px; }
+        .subtitle { color: #888; font-size: 14px; }
         .nav-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
         .nav-tab { padding: 10px 20px; background: #252525; border-radius: 6px; text-decoration: none; color: #888; font-size: 14px; transition: 0.3s; border: 1px solid transparent; }
+        .nav-tab:hover { border-color: #444; }
         .nav-tab.active { background: rgba(0,255,65,0.1); color: var(--primary); border-color: var(--primary); }
         .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }
         .panel { background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid #333; }
-        input { width: 100%; padding: 12px; background: #000; border: 1px solid #444; color: #fff; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
-        label { font-size: 11px; color: var(--primary); font-weight: bold; text-transform: uppercase; }
-        .code-block { background: #000; color: var(--primary); padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; white-space: pre-wrap; min-height: 400px; border: 1px solid #222; overflow-x: auto; margin-top: 15px; }
-        .btn-scan { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; text-transform: uppercase; }
-        .rec-pill { display: inline-block; padding: 6px 14px; background: #000; color: #aaa; border: 1px solid #333; border-radius: 20px; font-size: 12px; margin: 5px 5px 0 0; cursor: pointer; transition: 0.2s; }
+        h3 { color: var(--primary); margin-bottom: 15px; font-size: 18px; }
+        .help-text { color: #888; font-size: 13px; margin-bottom: 15px; line-height: 1.6; }
+        input { width: 100%; padding: 12px; background: #000; border: 1px solid #444; color: #fff; border-radius: 6px; font-size: 14px; margin-bottom: 15px; }
+        input:focus { outline: none; border-color: var(--primary); }
+        .btn { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .btn:hover { background: #00cc35; }
+        .btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+        .status-msg { font-size: 13px; color: #888; margin-top: 15px; padding: 10px; background: #000; border-radius: 6px; border: 1px solid #222; min-height: 20px; }
+        .status-msg.error { color: #ff4444; border-color: #ff4444; }
+        .status-msg.success { color: var(--primary); border-color: var(--primary); }
+        #recommendations { margin-top: 25px; display: none; }
+        .rec-label { display: block; margin-bottom: 10px; font-size: 11px; text-transform: uppercase; color: var(--primary); font-weight: bold; letter-spacing: 1px; }
+        #pillContainer { display: flex; flex-wrap: wrap; gap: 8px; }
+        .rec-pill { padding: 8px 16px; background: #000; color: #888; border: 1px solid #333; border-radius: 20px; font-size: 13px; cursor: pointer; transition: 0.3s; }
+        .rec-pill:hover { border-color: #555; }
         .rec-pill.active { background: rgba(0,255,65,0.1); color: var(--primary); border-color: var(--primary); }
-        .status-msg { font-size: 13px; color: #888; margin-top: 10px; }
-        @media (max-width: 850px) { .main-grid { grid-template-columns: 1fr; } }
+        .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-copy { padding: 8px 16px; background: transparent; border: 1px solid var(--primary); color: var(--primary); border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s; }
+        .btn-copy:hover { background: rgba(0,255,65,0.1); }
+        .code-block { background: #000; color: var(--primary); padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; white-space: pre-wrap; min-height: 400px; border: 1px solid #222; overflow-x: auto; }
+        .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #333; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 850px) { 
+            .main-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 24px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>AI Strategic Scanner</h1>
-            <p style="color:#888;">Analyze URLs to detect entities and suggest schema strategies.</p>
+            <p class="subtitle">Analyze URLs to detect entities and suggest schema strategies.</p>
             <div class="nav-tabs">
                 <a href="index.html" class="nav-tab">Manual Builder</a>
                 <a href="templates.html" class="nav-tab">12 Expert Templates</a>
@@ -40,49 +60,111 @@
 
         <div class="main-grid">
             <div class="panel">
-                <label>Target URL</label>
+                <h3>Target URL</h3>
+                <p class="help-text">Our AI engine will scan the target page for FAQs, Products, Articles, Videos, and more.</p>
                 <input type="url" id="urlInput" placeholder="https://example.com/page-to-scan">
-                <button class="btn-scan" onclick="analyzePage()">Initiate Scan</button>
+                <button class="btn" id="scanBtn" onclick="analyzePage()">Initiate Scan</button>
                 <div id="status" class="status-msg"></div>
                 
-                <div id="recommendations" style="margin-top: 25px; display: none;">
-                    <label>Detected Entities</label>
+                <div id="recommendations">
+                    <span class="rec-label">Detected Entities</span>
                     <div id="pillContainer"></div>
                 </div>
             </div>
 
             <div class="panel">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <label>Generated Payload</label>
-                    <span onclick="copyCode()" style="color:var(--primary); cursor:pointer; font-size:11px; font-weight:bold;">[COPY CODE]</span>
+                <div class="output-header">
+                    <h3>Generated Payload</h3>
+                    <button class="btn-copy" onclick="copyCode()">COPY CODE</button>
                 </div>
-                <div id="output" class="code-block">Waiting for scan...</div>
+                <div class="code-block" id="output">Waiting for scan...</div>
             </div>
         </div>
     </div>
 
     <script>
         let pageData = null;
+
         async function analyzePage() {
-            const url = document.getElementById('urlInput').value;
-            if(!url) return alert("Please enter a URL");
-            const status = document.getElementById('status');
-            status.innerText = "Analyzing page structure and metadata...";
+            const url = document.getElementById('urlInput').value.trim();
+            if(!url) {
+                showStatus("Please enter a valid URL", "error");
+                return;
+            }
+            
+            // Validate URL format
             try {
-                const res = await fetch(`/.netlify/functions/analyze?url=${encodeURIComponent(url)}`);
-                pageData = await res.json();
-                if(pageData.recommendations) {
-                    renderPills(pageData.recommendations);
-                    status.innerText = "Scan complete. Select a detected type to generate.";
-                    loadTemplate(pageData.recommendations[0]);
+                new URL(url);
+            } catch(e) {
+                showStatus("Invalid URL format. Please include https://", "error");
+                return;
+            }
+
+            const status = document.getElementById('status');
+            const scanBtn = document.getElementById('scanBtn');
+            
+            // Loading state
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<span class="loading-spinner"></span>Analyzing...';
+            showStatus("Connecting to analysis engine...", "");
+            document.getElementById('recommendations').style.display = 'none';
+            document.getElementById('output').innerText = "Scanning page structure...";
+
+            try {
+                // Fixed path - removed leading dot for Cloudflare Pages
+                const res = await fetch(`/netlify/functions/analyze?url=${encodeURIComponent(url)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!res.ok) {
+                    throw new Error(`Server returned ${res.status}: ${res.statusText}`);
                 }
-            } catch(e) { status.innerText = "Error: Function connection failed."; }
+                
+                pageData = await res.json();
+                
+                if(pageData.error) {
+                    throw new Error(pageData.error);
+                }
+                
+                if(pageData.recommendations && pageData.recommendations.length > 0) {
+                    renderPills(pageData.recommendations);
+                    showStatus(`Analysis complete. ${pageData.recommendations.length} schema types detected.`, "success");
+                    loadTemplate(pageData.recommendations[0]);
+                } else {
+                    showStatus("No specific entities detected. Showing generic WebPage schema.", "");
+                    loadTemplate('WebPage');
+                }
+            } catch(e) {
+                console.error('Analysis error:', e);
+                showStatus(`Error: ${e.message}. Check if the URL is accessible and the Netlify function is deployed.`, "error");
+                document.getElementById('output').innerText = `// Analysis failed
+// Common causes:
+// 1. Target site blocks scrapers
+// 2. Netlify function not deployed
+// 3. CORS issues
+// 4. Invalid URL
+
+Error details: ${e.message}`;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = 'Initiate Scan';
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.innerText = message;
+            status.className = `status-msg ${type}`;
         }
 
         function renderPills(types) {
             const container = document.getElementById('pillContainer');
             document.getElementById('recommendations').style.display = 'block';
             container.innerHTML = '';
+            
             types.forEach((type, index) => {
                 const pill = document.createElement('span');
                 pill.className = `rec-pill ${index === 0 ? 'active' : ''}`;
@@ -97,23 +179,120 @@
         }
 
         function loadTemplate(type) {
-            const title = pageData.title || "Page Title";
-            const desc = pageData.description || "Description placeholder";
+            const title = pageData?.title || "Page Title";
+            const desc = pageData?.description || "Page Description";
+            
+            // Comprehensive Library of Compliant Templates
             const library = {
-                'FAQPage': { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": "Q?", "acceptedAnswer": { "@type": "Answer", "text": "A" }}] },
-                'Article': { "@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "author": { "@type": "Person", "name": "Author" } },
-                'Product': { "@context": "https://schema.org", "@type": "Product", "name": title, "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" } },
-                'LocalBusiness': { "@context": "https://schema.org", "@type": "LocalBusiness", "name": title, "address": { "@type": "PostalAddress", "streetAddress": "Address" } },
-                'VideoObject': { "@context": "https://schema.org", "@type": "VideoObject", "name": title, "uploadDate": "2025-01-01" },
-                'WebPage': { "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc }
+                'FAQPage': { 
+                    "@context": "https://schema.org", 
+                    "@type": "FAQPage", 
+                    "mainEntity": [
+                        { 
+                            "@type": "Question", 
+                            "name": "Sample question found on page?", 
+                            "acceptedAnswer": { 
+                                "@type": "Answer", 
+                                "text": "Replace with actual answer from your page content." 
+                            }
+                        }
+                    ] 
+                },
+                'Article': { 
+                    "@context": "https://schema.org", 
+                    "@type": "Article", 
+                    "headline": title, 
+                    "description": desc, 
+                    "author": { 
+                        "@type": "Person", 
+                        "name": "Author Name" 
+                    },
+                    "datePublished": "2025-01-25"
+                },
+                'Product': { 
+                    "@context": "https://schema.org", 
+                    "@type": "Product", 
+                    "name": title, 
+                    "description": desc, 
+                    "offers": { 
+                        "@type": "Offer", 
+                        "price": "0.00", 
+                        "priceCurrency": "USD",
+                        "availability": "https://schema.org/InStock"
+                    } 
+                },
+                'LocalBusiness': { 
+                    "@context": "https://schema.org", 
+                    "@type": "LocalBusiness", 
+                    "name": title, 
+                    "address": { 
+                        "@type": "PostalAddress", 
+                        "streetAddress": "123 Main Street",
+                        "addressLocality": "City",
+                        "addressRegion": "State",
+                        "postalCode": "12345"
+                    },
+                    "telephone": "+1-555-555-5555"
+                },
+                'VideoObject': { 
+                    "@context": "https://schema.org", 
+                    "@type": "VideoObject", 
+                    "name": title, 
+                    "description": desc,
+                    "thumbnailUrl": "https://example.com/thumbnail.jpg", 
+                    "uploadDate": "2025-01-25",
+                    "contentUrl": "https://example.com/video.mp4"
+                },
+                'Organization': {
+                    "@context": "https://schema.org",
+                    "@type": "Organization",
+                    "name": title,
+                    "url": "https://example.com",
+                    "logo": "https://example.com/logo.png",
+                    "sameAs": [
+                        "https://twitter.com/example",
+                        "https://linkedin.com/company/example"
+                    ]
+                },
+                'WebPage': { 
+                    "@context": "https://schema.org", 
+                    "@type": "WebPage", 
+                    "name": title, 
+                    "description": desc,
+                    "url": pageData?.url || "https://example.com"
+                }
             };
-            document.getElementById('output').innerText = JSON.stringify(library[type] || library['WebPage'], null, 2);
+
+            const result = library[type] || library['WebPage'];
+            document.getElementById('output').innerText = JSON.stringify(result, null, 2);
         }
 
         function copyCode() {
-            navigator.clipboard.writeText(document.getElementById('output').innerText);
-            alert("Payload Copied!");
+            const code = document.getElementById('output').innerText;
+            if(code.includes('Waiting for scan') || code.includes('Scanning page')) {
+                showStatus("No schema generated yet. Run a scan first.", "error");
+                return;
+            }
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.btn-copy');
+                const orig = btn.innerText;
+                btn.innerText = 'COPIED ✓';
+                btn.style.background = 'rgba(0,255,65,0.2)';
+                setTimeout(() => {
+                    btn.innerText = orig;
+                    btn.style.background = 'transparent';
+                }, 2000);
+            }).catch(err => {
+                showStatus("Failed to copy. Please select and copy manually.", "error");
+            });
         }
+
+        // Allow Enter key to trigger scan
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                analyzePage();
+            }
+        });
     </script>
 </body>
 </html>
