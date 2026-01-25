@@ -112,7 +112,7 @@
 
             try {
                 // Fixed path - removed leading dot for Cloudflare Pages
-                const res = await fetch(`/netlify/functions/analyze?url=${encodeURIComponent(url)}`, {
+                const res = await fetch(`/api/analyze?url=${encodeURIComponent(url)}`, {
                     method: 'GET',
                     headers: {
                         'Accept': 'application/json'
@@ -143,7 +143,7 @@
                 document.getElementById('output').innerText = `// Analysis failed
 // Common causes:
 // 1. Target site blocks scrapers
-// 2. Netlify function not deployed
+// 2. Cloudflare function not deployed
 // 3. CORS issues
 // 4. Invalid URL
 
@@ -296,3 +296,4 @@ Error details: ${e.message}`;
     </script>
 </body>
 </html>
+
